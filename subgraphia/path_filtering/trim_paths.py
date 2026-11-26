@@ -237,8 +237,16 @@ def pathSeq_v_geneSeq(final_multifasta, updated_metadata, amr_df, gene_seqs):
     to_join_amr_df = amr_df.drop(columns=['num_very_strict_paths'])
     merged_amr_df = pd.merge(to_join_amr_df, amr_summary_df, on='ARO', how='left')
 
+    #TMP: from merged_amr_df, drop num_relaxed_paths, num_strict_paths. rename num_very_strict_paths to num_paths
+    #TODO: update when path filtration tiers added. 
+    merged_amr_df = merged_amr_df.drop(columns=['num_relaxed_paths', 'num_strict_paths'])
+    merged_amr_df = merged_amr_df.rename(columns={'num_very_strict_paths': 'num_paths'})
+
     # create a new metadata_df from metadata
     metadata_df = pd.DataFrame(metadata)
+    #TMP: remove final_status column from metadata_df
+    #TODO: update when path filtration tiers added.
+    metadata_df = metadata_df.drop(columns=['final_status'])
 
     return multifasta, metadata_df, merged_amr_df
 
