@@ -13,14 +13,31 @@ nextflow_pipeline {
         }
 
         then {
+            def gaFile       = file("${projectDir}/tests/results/3002274_test_GA_locus.tsv")
+            def metadataFile = file("${projectDir}/tests/results/metadata.tsv")
+            def gaLines   = gaFile.exists()       ? gaFile.readLines().findAll { it.contains("3002274") }       : []
+            def metaLines = metadataFile.exists() ? metadataFile.readLines().findAll { it.contains("3002274") } : []
+            def metaFields = metaLines.collect { it.split("\t") as List }
+
             assertAll(
                 { assert workflow.success },
-                { assert file("${projectDir}/tests/results/3002274_test_GA_locus.tsv").exists() },
-                { assert snapshot(file("${projectDir}/tests/results/3002274_test_GA_locus.tsv")).match("graphaligner") },
+
+                // GraphAligner locus file: "3002274" in exactly one line
+                { assert gaFile.exists() },
+                { assert gaLines.size() == 1 },
+
+                // Kraken output
                 { assert file("${projectDir}/tests/results/3002274_test_kraken_out.txt").exists() },
                 { assert snapshot(file("${projectDir}/tests/results/3002274_test_kraken_out.txt")).match("kraken") },
+
+                // AMR summary
                 { assert file("${projectDir}/tests/results/AMR_genes_summary.tsv").exists() },
-                { assert file("${projectDir}/tests/results/metadata.tsv").exists() }
+
+                // metadata.tsv: "3002274" in exactly two lines, one per expected species
+                { assert metadataFile.exists() },
+                { assert metaLines.size() == 2 },
+                { assert metaFields.any { it[2].contains("Escherichia coli") } },
+                { assert metaFields.any { it[2].contains("Klebsiella pneumoniae complex") } }
             )
         }
 

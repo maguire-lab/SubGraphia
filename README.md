@@ -73,7 +73,7 @@ nextflow run main.nf --graph <path/to/graph.gfa> --reads <'path/to/reads_R*.fast
 
 ## Outputs
 - Path sequences in fasta format passing through the gene/segment of interest
-- Summary of quantity of paths per gene at various quality thresholds, default `very strict`
+- Summary of quantity of paths per gene 
 - metadata table with taxa identification, path length, and gene of interest for each path
 - .gbff annotation files for each path if bakta annotation is run
 
